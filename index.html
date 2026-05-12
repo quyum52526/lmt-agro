@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LMT Agro — Cattle Price Lookup</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:    #2B3674;
+    --navy2:   #1e285a;
+    --green:   #2D6A2D;
+    --green2:  #1e4d1e;
+    --gold:    #C8A94A;
+    --gold2:   #a8882e;
+    --bg:      #f3f5f0;
+    --card:    #ffffff;
+    --border:  #dde3d8;
+    --text:    #1a2340;
+    --muted:   #5e6e5e;
+    --radius:  14px;
+  }
+
+  body {
+    font-family: 'Hind Siliguri', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    color: var(--text);
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--navy);
+    padding: 0 20px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* gold stripe at bottom */
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--green) 50%, var(--gold) 100%);
+  }
+
+  .logo-wrap {
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    background: #ffffff12;
+    border: 1px solid #ffffff22;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    margin-right: 14px;
+  }
+
+  .logo-wrap img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+  }
+
+  .header-text h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+
+  .header-text p {
+    font-size: 11px;
+    color: var(--gold);
+    margin-top: 3px;
+    letter-spacing: 0.5px;
+    font-weight: 500;
+  }
+
+  /* ── HERO STRIP ── */
+  .hero {
+    background: var(--green);
+    padding: 10px 20px;
+    text-align: center;
+    font-size: 13px;
+    color: #ffffffcc;
+    letter-spacing: 0.3px;
+  }
+
+  .hero span {
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  /* ── CONTAINER ── */
+  .container {
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+  }
+
+  /* ── SEARCH CARD ── */
+  .search-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 10px rgba(43,54,116,0.07);
+  }
+
+  .search-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .search-label::before {
+    content: '';
+    display: inline-block;
+    width: 3px; height: 14px;
+    background: var(--navy);
+    border-radius: 2px;
+  }
+
+  .search-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .search-row input {
+    flex: 1;
+    height: 46px;
+    padding: 0 14px;
+    border-radius: 9px;
+    border: 1.5px solid var(--border);
+    font-size: 17px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    text-transform: uppercase;
+  }
+
+  .search-row input:focus {
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(43,54,116,0.1);
+  }
+
+  .search-row input::placeholder {
+    font-family: 'Hind Siliguri', sans-serif;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 13px;
+    color: #bbb;
+    font-weight: 400;
+  }
+
+  .btn-search {
+    height: 46px;
+    padding: 0 20px;
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    font-size: 14px;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+  }
+
+  .btn-search:hover  { background: var(--navy2); }
+  .btn-search:active { transform: scale(0.97); }
+
+  .btn-search svg { width: 16px; height: 16px; stroke: #fff; fill: none; stroke-width: 2; }
+
+  /* quick tags */
+  .quick-row {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .quick-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .q-btn {
+    padding: 4px 11px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--navy);
+    font-size: 12px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.15s;
+  }
+
+  .q-btn:hover {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+
+  /* ── RESULT CARD ── */
+  .result-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(43,54,116,0.1);
+    animation: popIn 0.22s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .result-header {
+    background: var(--navy);
+    padding: 13px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+  }
+
+  .result-header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--green), var(--gold));
+  }
+
+  .tag-pill {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 20px;
+    padding: 5px 16px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 1.5px;
+  }
+
+  .step-dots {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    transition: background 0.3s;
+  }
+
+  .dot.active { background: var(--gold); }
+
+  /* info rows */
+  .info-list { padding: 2px 0; }
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  .info-row:last-child { border-bottom: none; }
+  .info-row:hover { background: #f7f9f5; }
+
+  .info-label {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .lbl-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .info-value {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.3px;
+  }
+
+  .val-asking   { color: var(--green);  font-size: 22px; font-weight: 700; }
+  .val-selling  { color: var(--navy);   font-size: 19px; font-weight: 700; }
+  .val-final    { color: var(--gold2);  font-size: 19px; font-weight: 700; }
+  .val-purchase { color: #c0392b;       font-size: 15px; }
+
+  /* more button */
+  .more-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--bg);
+    border: none;
+    border-top: 1px solid var(--border);
+    color: var(--navy);
+    font-size: 14px;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: background 0.15s;
+  }
+
+  .more-btn:hover { background: #e8ecf5; }
+
+  .arrow-down {
+    display: inline-block;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: #fff;
+    font-size: 11px;
+    line-height: 18px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  /* not found */
+  .not-found {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--muted);
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+
+  .nf-icon {
+    font-size: 42px;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .not-found p  { font-size: 15px; font-weight: 500; }
+  .not-found small { font-size: 12px; margin-top: 5px; display: block; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 14px;
+    font-size: 11px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    margin-top: 24px;
+    letter-spacing: 0.3px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-wrap">
+    <img src="LMT_Agro_logo.png" alt="LMT Agro Logo">
+  </div>
+  <div class="header-text">
+    <h1>LMT AGRO</h1>
+    <p>Cattle Price Lookup System</p>
+  </div>
+</header>
+
+<div class="hero">
+  মোট <span>৩০টি</span> গরুর তথ্য — Tag Number দিয়ে সার্চ করুন
+</div>
+
+<div class="container">
+
+  <div class="search-card">
+    <div class="search-label">Tag Number দিয়ে খুঁজুন</div>
+    <div class="search-row">
+      <input type="text" id="searchInput"
+        placeholder="যেমন: Q-102, Q-153"
+        oninput="onType()"
+        onkeydown="if(event.key==='Enter') doSearch()" />
+      <button class="btn-search" onclick="doSearch()">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        খুঁজুন
+      </button>
+    </div>
+    <div class="quick-row">
+      <span class="quick-label">দ্রুত:</span>
+      <button class="q-btn" onclick="go('Q-102')">Q-102</button>
+      <button class="q-btn" onclick="go('Q-125')">Q-125</button>
+      <button class="q-btn" onclick="go('Q-132')">Q-132</button>
+      <button class="q-btn" onclick="go('Q-150')">Q-150</button>
+      <button class="q-btn" onclick="go('Q-153')">Q-153</button>
+    </div>
+  </div>
+
+  <div id="result"></div>
+
+</div>
+
+<footer>© LMT Agro Farm — Cattle Management System</footer>
+
+<script>
+const DATA = [
+  {tag:'Q-102',live:'310 kg',meat:4.65,purchase:176088,asking:215000,selling:195000,final:187000},
+  {tag:'Q-103',live:'200 kg',meat:3,   purchase:100088,asking:125000,selling:118000,final:115000},
+  {tag:'Q-104',live:'200 kg',meat:3,   purchase:97588, asking:125000,selling:118000,final:115000},
+  {tag:'Q-105',live:'170 kg',meat:2.55,purchase:87588, asking:122500,selling:115500,final:110000},
+  {tag:'Q-106',live:'280 kg',meat:4.2, purchase:155588,asking:195000,selling:185000,final:175000},
+  {tag:'Q-107',live:'240 kg',meat:3.6, purchase:126588,asking:155000,selling:147000,final:136500},
+  {tag:'Q-109',live:'240 kg',meat:3.6, purchase:122588,asking:155000,selling:147000,final:136500},
+  {tag:'Q-111',live:'185 kg',meat:2.78,purchase:101588,asking:122500,selling:115500,final:110000},
+  {tag:'Q-112',live:'150 kg',meat:2.25,purchase:99588, asking:122500,selling:115500,final:110000},
+  {tag:'Q-113',live:'165 kg',meat:2.48,purchase:98588, asking:122500,selling:115500,final:110000},
+  {tag:'Q-115',live:'320 kg',meat:4.8, purchase:177088,asking:215000,selling:195000,final:187000},
+  {tag:'Q-116',live:'210 kg',meat:3.15,purchase:108588,asking:127500,selling:123500,final:120000},
+  {tag:'Q-118',live:'180 kg',meat:2.7, purchase:99588, asking:122500,selling:115500,final:110000},
+  {tag:'Q-119',live:'280 kg',meat:4.2, purchase:164588,asking:195000,selling:185000,final:175000},
+  {tag:'Q-120',live:'240 kg',meat:3.6, purchase:116588,asking:155000,selling:147000,final:136500},
+  {tag:'Q-121',live:'210 kg',meat:3.15,purchase:110588,asking:145000,selling:137500,final:135500},
+  {tag:'Q-125',live:'350 kg',meat:5.69,purchase:241000,asking:285500,selling:275500,final:257500},
+  {tag:'Q-126',live:'450 kg',meat:7.31,purchase:253500,asking:295000,selling:277500,final:267500},
+  {tag:'Q-129',live:'450 kg',meat:7.31,purchase:253500,asking:295000,selling:277500,final:267000},
+  {tag:'Q-131',live:'350 kg',meat:5.69,purchase:165000,asking:210000,selling:187500,final:177000},
+  {tag:'Q-132',live:'540 kg',meat:8.78,purchase:350700,asking:385000,selling:375000,final:367000},
+  {tag:'Q-133',live:'370 kg',meat:6.01,purchase:253500,asking:295000,selling:277500,final:267000},
+  {tag:'Q-134',live:'520 kg',meat:8.45,purchase:325500,asking:383000,selling:375000,final:370000},
+  {tag:'Q-138',live:'370 kg',meat:6.01,purchase:253500,asking:287000,selling:277500,final:267000},
+  {tag:'Q-139',live:'450 kg',meat:7.31,purchase:289500,asking:325000,selling:312000,final:305000},
+  {tag:'Q-141',live:'470 kg',meat:7.64,purchase:357500,asking:375000,selling:369000,final:365000},
+  {tag:'Q-150',live:'720 kg',meat:11.7, purchase:452500,asking:510000,selling:485000,final:469000},
+  {tag:'Q-153',live:'850 kg',meat:13.81,purchase:557500,asking:615000,selling:589000,final:575000},
+  {tag:'Q-154',live:'755 kg',meat:12.27,purchase:487500,asking:535000,selling:515000,final:505000},
+  {tag:'Q-155',live:'480 kg',meat:7.8,  purchase:330000,asking:385000,selling:375000,final:357000},
+];
+
+const fmt = n => '৳' + n.toLocaleString('en-IN');
+const state = {};
+
+function go(tag) {
+  document.getElementById('searchInput').value = tag;
+  doSearch();
+}
+
+function onType() {
+  if (!document.getElementById('searchInput').value.trim())
+    document.getElementById('result').innerHTML = '';
+}
+
+function doSearch() {
+  const q = document.getElementById('searchInput').value.trim().toUpperCase();
+  const item = DATA.find(d => d.tag === q);
+  const el = document.getElementById('result');
+  if (!item) {
+    el.innerHTML = `
+      <div class="not-found">
+        <span class="nf-icon">🔍</span>
+        <p>কোনো তথ্য পাওয়া যায়নি</p>
+        <small>Tag number সঠিক কিনা দেখুন (যেমন: Q-102)</small>
+      </div>`;
+    return;
+  }
+  state[item.tag] = 1;
+  render(item);
+}
+
+function render(item) {
+  const s = state[item.tag] || 1;
+  const el = document.getElementById('result');
+
+  const dots = [1,2,3].map(i =>
+    `<div class="dot ${s >= i ? 'active' : ''}"></div>`
+  ).join('');
+
+  // color-coded label dots
+  const ld = (color) => `<span class="lbl-dot" style="background:${color}"></span>`;
+
+  let rows = '';
+
+  if (s === 1) {
+    rows = `
+      <div class="info-row">
+        <span class="info-label">${ld('#2B3674')} Tag Number</span>
+        <span class="info-value">${item.tag}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">${ld('#2D6A2D')} Asking Price</span>
+        <span class="info-value val-asking">${fmt(item.asking)}</span>
+      </div>`;
+  } else if (s === 2) {
+    rows = `
+      <div class="info-row">
+        <span class="info-label">${ld('#2B3674')} Tag Number</span>
+        <span class="info-value">${item.tag}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">${ld('#888')} Live Weight</span>
+        <span class="info-value">${item.live}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">${ld('#2D6A2D')} Asking Price</span>
+        <span class="info-value val-asking">${fmt(item.asking)}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">${ld('#2B3674')} Selling Price</span>
+        <span class="info-value val-selling">${fmt(item.selling)}</span>
+      </div>`;
+  } else {
+    rows = `
+      <div class="info-row">
+        <span class="info-label">${ld('#2B3674')} Tag Number</span>
+        <span class="info-value">${item.tag}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">${ld('#888')} Live Weight</span>
+        <span class="info-value">${item.live}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">${ld('#888')} Meat Weight</span>
+        <span class="info-value">${item.meat} মণ</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">${ld('#c0392b')} Purchase Price</span>
+        <span class="info-value val-purchase">${fmt(item.purchase)}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">${ld('#2D6A2D')} Asking Price</span>
+        <span class="info-value val-asking">${fmt(item.asking)}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">${ld('#2B3674')} Selling Price</span>
+        <span class="info-value val-selling">${fmt(item.selling)}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">${ld('#C8A94A')} Final Price</span>
+        <span class="info-value val-final">${fmt(item.final)}</span>
+      </div>`;
+  }
+
+  const btn = s < 3
+    ? `<button class="more-btn" onclick="next('${item.tag}')">
+        আরও দেখুন <span class="arrow-down">▼</span>
+       </button>`
+    : '';
+
+  el.innerHTML = `
+    <div class="result-card">
+      <div class="result-header">
+        <span class="tag-pill">${item.tag}</span>
+        <div class="step-dots">${dots}</div>
+      </div>
+      <div class="info-list">${rows}</div>
+      ${btn}
+    </div>`;
+}
+
+function next(tag) {
+  const item = DATA.find(d => d.tag === tag);
+  state[tag] = (state[tag] || 1) + 1;
+  render(item);
+}
+</script>
+</body>
+</html>
